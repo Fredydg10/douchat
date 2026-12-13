@@ -1,0 +1,1 @@
+web: gunicorn docuchat_project.wsgi --log-file -

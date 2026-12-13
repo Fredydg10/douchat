@@ -1,0 +1,23 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DocuChat{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'login' %}">DocuChat</a>
+        <nav aria-label="Navegación principal">
+            <a href="{% url 'login' %}">Iniciar sesión</a>
+            <a href="{% url 'login' %}#panel-register">Crear cuenta</a>
+        </nav>
+    </header>
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+    <script src="{% static 'js/main.js' %}" defer></script>
+</body>
+</html>

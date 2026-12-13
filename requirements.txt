@@ -1,0 +1,9 @@
+django>=5.0
+gunicorn>=21.2
+psycopg2-binary>=2.9
+dj-database-url>=2.1
+whitenoise>=6.5
+google-genai>=1.0
+python-dotenv>=1.0
+pypdf>=4.0
+chromadb>=0.5

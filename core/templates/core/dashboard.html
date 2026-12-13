@@ -1,0 +1,245 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — DocuChat RAG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#C0C1FF',
+            'on-primary': '#1000A9',
+            'primary-container': '#494BD6',
+            'on-primary-container': '#F2EFFF',
+            'secondary': '#D0BCFF',
+            'on-secondary': '#3C0091',
+            'secondary-container': '#571BC1',
+            'on-secondary-container': '#E9DDFF',
+            'brand-indigo': '#6366F1',
+            'brand-violet': '#8B5CF6',
+            'surface': '#0F172A',
+            'surface-dim': '#0B1326',
+            'surface-bright': '#31394D',
+            'surface-container-lowest': '#060E20',
+            'surface-container-low': '#131B2E',
+            'surface-container': '#171F33',
+            'surface-container-high': '#222A3D',
+            'surface-container-highest': '#2D3449',
+            'on-surface': '#F8FAFC',
+            'on-surface-variant': '#C7C4D7',
+            'outline': '#908FA0',
+            'outline-variant': '#464554',
+            'bot-bubble': '#334155',
+            'on-bot-bubble': '#F8FAFC',
+            'success': '#4EDEA3',
+            'on-success': '#003824',
+            'success-container': '#005236',
+            'on-success-container': '#6FFBBE',
+            'error': '#FFB3AD',
+            'on-error': '#68000A',
+            'error-container': '#930013',
+            'on-error-container': '#FFDAD7',
+          },
+          borderRadius: {
+            'sm': '6px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px',
+          },
+          spacing: {
+            'xs': '4px', 'sm': '8px', 'md': '12px', 'base': '16px', 'lg': '24px', 'xl': '32px', '2xl': '48px', 'sidebar': '280px',
+          },
+          fontFamily: {
+            'display': ['"Alatsi"', 'sans-serif'],
+            'headline': ['"Alatsi"', 'sans-serif'],
+            'title': ['"Instrument Sans"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Instrument Sans"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '400' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+            'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+          transitionDuration: { 'state-change': '120ms', 'message-enter': '220ms' },
+          transitionDelay: { 'state-change': '0ms', 'message-enter': '0ms' },
+          transitionTimingFunction: { 'state-change': 'ease-out', 'message-enter': 'cubic-bezier(0.2, 0, 0, 1)' },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-surface text-on-surface">
+    <header class="sticky top-0 z-30 border-b border-outline-variant bg-surface-container-low/95 backdrop-blur">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-base px-base py-md lg:px-xl">
+        <a href="{% url 'dashboard' %}" class="flex items-center gap-sm rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary-container text-on-primary-container">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_stories</span>
+          </span>
+          <span class="flex flex-col">
+            <span class="font-headline text-title-md text-on-surface">DocuChat</span>
+            <span class="font-label text-label-sm text-on-surface-variant">Tu biblioteca inteligente</span>
+          </span>
+        </a>
+
+        <nav aria-label="Navegación principal" class="flex items-center gap-xs sm:gap-sm">
+          <a href="{% url 'historial' %}" class="inline-flex items-center gap-xs rounded-md px-sm py-sm text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface sm:px-md">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">history</span>
+            <span class="hidden font-label text-label-lg sm:inline">Historial</span>
+          </a>
+          <a href="{% url 'perfil' %}" class="inline-flex max-w-40 items-center gap-xs rounded-md px-sm py-sm text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface sm:px-md">
+            <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">account_circle</span>
+            <span class="truncate font-label text-label-sm sm:text-label-lg">{{ request.user.username }}</span>
+          </a>
+          <a href="{% url 'logout' %}" class="inline-flex items-center gap-xs rounded-md border border-outline-variant bg-surface-container-high px-sm py-sm text-on-surface transition-colors hover:border-error/50 hover:text-error sm:px-md">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">logout</span>
+            <span class="hidden font-label text-label-lg sm:inline">Salir</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-xl px-base py-xl lg:px-xl lg:py-2xl">
+      <section class="relative overflow-hidden rounded-xl border border-outline-variant bg-gradient-to-br from-surface-container via-surface-container-low to-surface p-lg sm:p-xl lg:p-2xl">
+        <div aria-hidden="true" class="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-brand-indigo/20 blur-3xl"></div>
+        <div class="relative flex flex-col justify-between gap-xl md:flex-row md:items-end">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-xs rounded-full border border-primary/20 bg-primary/10 px-md py-xs font-label text-label-sm text-primary">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">auto_awesome</span>
+              TU ESPACIO DE ESTUDIO
+            </span>
+            <h1 class="mt-base font-headline text-headline-lg text-on-surface sm:text-display-lg">Tus documentos, listos para conversar.</h1>
+            <p class="mt-sm max-w-xl font-body text-body-lg text-on-surface-variant">
+              Organiza tus PDFs en colecciones y encuentra respuestas con sus fuentes a la mano.
+            </p>
+          </div>
+
+          <a href="{% url 'nueva_coleccion' %}" class="inline-flex shrink-0 items-center justify-center gap-sm rounded-md bg-primary-container px-lg py-md font-label text-label-lg text-on-primary-container shadow-lg shadow-brand-indigo/20 transition hover:-translate-y-0.5 hover:bg-brand-indigo focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            Nueva colección
+          </a>
+        </div>
+
+        <div class="relative mt-xl grid grid-cols-2 gap-sm border-t border-outline-variant/70 pt-lg sm:max-w-md">
+          <div class="rounded-md bg-surface-container-high/70 px-md py-sm">
+            <p class="font-mono text-headline-md text-on-surface">{{ colecciones|length }}</p>
+            <p class="font-label text-label-sm text-on-surface-variant">Colecciones</p>
+          </div>
+          <div class="rounded-md bg-surface-container-high/70 px-md py-sm">
+            <p class="font-mono text-headline-md text-on-surface">{{ total_documentos }}</p>
+            <p class="font-label text-label-sm text-on-surface-variant">Documentos PDF</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="flex flex-col gap-xs">
+        <div class="flex flex-wrap items-end justify-between gap-sm">
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">Mis colecciones</h2>
+            <p class="mt-xs font-body text-body-md text-on-surface-variant">Abre una colección para continuar o empieza una nueva.</p>
+          </div>
+          {% if colecciones %}
+          <span class="rounded-full border border-outline-variant bg-surface-container-high px-md py-xs font-label text-label-sm text-on-surface-variant">
+            {{ colecciones|length }} en tu biblioteca
+          </span>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- Collections Grid -->
+      <section aria-label="Lista de colecciones">
+        <div id="collections-grid" class="grid grid-cols-1 items-stretch gap-base md:grid-cols-2 xl:grid-cols-3 lg:gap-lg">
+          
+          {% if colecciones %}
+            {% for col in colecciones %}
+            <article data-collection-name="{{ col.nombre }}" class="group flex h-full flex-col justify-between gap-lg rounded-xl border border-outline-variant bg-surface-container p-lg transition duration-200 hover:-translate-y-1 hover:border-primary/50 hover:shadow-xl hover:shadow-black/20">
+              <div class="flex flex-col gap-sm">
+                <header class="flex items-start justify-between gap-sm">
+                  <h3 class="break-words font-title text-title-md text-on-surface">
+                    {{ col.nombre }}
+                  </h3>
+                  <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary transition group-hover:bg-primary-container group-hover:text-on-primary-container">
+                    <span class="material-symbols-outlined" aria-hidden="true">folder_open</span>
+                  </span>
+                </header>
+                <div class="flex flex-wrap items-center gap-md">
+                  <span class="inline-flex items-center gap-xs rounded-full bg-surface-container-high px-sm py-xs font-mono text-mono-sm text-primary tabular-nums">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">description</span>
+                    {{ col.documentos_count }}
+                    {% if col.documentos_count == 1 %}documento{% else %}documentos{% endif %}
+                  </span>
+                  <span class="font-label text-label-sm text-on-surface-variant tabular-nums">{{ col.fecha_creacion|date:"d/m/Y" }}</span>
+                </div>
+                {% if col.descripcion %}
+                <p class="line-clamp-3 font-body text-body-md text-on-surface-variant">
+                  {{ col.descripcion }}
+                </p>
+                {% endif %}
+              </div>
+              <footer class="flex items-center justify-between gap-sm border-t border-outline-variant pt-base">
+                <a href="{% url 'chat_coleccion' col.id %}" class="inline-flex items-center gap-xs rounded-md bg-primary-container px-base py-sm font-label text-label-lg text-on-primary-container transition hover:bg-brand-indigo focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">chat</span>
+                  Abrir chat
+                </a>
+                <form method="POST" action="{% url 'eliminar_coleccion' col.id %}" class="inline" onsubmit="return confirm('¿Eliminar esta colección y sus documentos?')">
+                  {% csrf_token %}
+                  <button type="submit" class="inline-flex items-center gap-xs rounded-md px-sm py-sm font-label text-label-sm text-on-surface-variant transition hover:bg-error-container hover:text-on-error-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-error">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
+                    Eliminar
+                  </button>
+                </form>
+              </footer>
+            </article>
+            {% endfor %}
+          {% else %}
+            <!-- Estado vacío -->
+            <div class="col-span-full flex flex-col items-center justify-center gap-base rounded-xl border border-dashed border-outline-variant bg-surface-container-low px-lg py-2xl text-center">
+              <span class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">folder_open</span>
+              </span>
+              <h3 class="font-headline text-headline-md text-on-surface">Tu biblioteca empieza aquí</h3>
+              <p class="max-w-md font-body text-body-md text-on-surface-variant">
+                Crea tu primera colección, sube un PDF y empieza a consultarlo en lenguaje natural.
+              </p>
+              <a href="{% url 'nueva_coleccion' %}" class="mt-xs inline-flex items-center justify-center gap-sm rounded-md bg-primary-container px-lg py-md font-label text-label-lg text-on-primary-container transition hover:bg-brand-indigo">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+                Crear primera colección
+              </a>
+            </div>
+          {% endif %}
+
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

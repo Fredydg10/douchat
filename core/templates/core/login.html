@@ -1,0 +1,452 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocuChat RAG — Pregúntale a tus documentos</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#C0C1FF', 'on-primary': '#1000A9', 'primary-container': '#494BD6',
+            'on-primary-container': '#F2EFFF', 'secondary': '#D0BCFF', 'on-secondary': '#3C0091',
+            'secondary-container': '#571BC1', 'on-secondary-container': '#E9DDFF',
+            'brand-indigo': '#6366F1', 'brand-violet': '#8B5CF6',
+            'surface': '#0F172A', 'surface-dim': '#0B1326', 'surface-bright': '#31394D',
+            'surface-container-lowest': '#060E20', 'surface-container-low': '#131B2E',
+            'surface-container': '#171F33', 'surface-container-high': '#222A3D',
+            'surface-container-highest': '#2D3449',
+            'on-surface': '#F8FAFC', 'on-surface-variant': '#C7C4D7',
+            'outline': '#908FA0', 'outline-variant': '#464554',
+            'bot-bubble': '#334155', 'on-bot-bubble': '#F8FAFC',
+            'success': '#4EDEA3', 'on-success': '#003824', 'success-container': '#005236',
+            'on-success-container': '#6FFBBE',
+            'error': '#FFB3AD', 'on-error': '#68000A', 'error-container': '#930013',
+            'on-error-container': '#FFDAD7',
+          },
+          borderRadius: { 'sm': '6px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+          spacing: { 'xs': '4px', 'sm': '8px', 'md': '12px', 'base': '16px', 'lg': '24px', 'xl': '32px', '2xl': '48px', 'sidebar': '280px' },
+          fontFamily: {
+            'display': ['"Alatsi"', 'sans-serif'], 'headline': ['"Alatsi"', 'sans-serif'],
+            'title': ['"Instrument Sans"', 'sans-serif'], 'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Instrument Sans"', 'sans-serif'], 'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '400' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+            'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+          transitionDuration: { 'state-change': '120ms', 'message-enter': '220ms' },
+          transitionTimingFunction: { 'state-change': 'ease-out', 'message-enter': 'cubic-bezier(0.2, 0, 0, 1)' },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes pulseOrbit {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.9; transform: scale(1.06); }
+    }
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-24px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .animate-card-enter { animation: fadeSlideUp 380ms cubic-bezier(0.2, 0, 0, 1) both; }
+    .animate-panel-enter { animation: fadeSlideUp 260ms cubic-bezier(0.2, 0, 0, 1) both; }
+    .animate-slide-right { animation: slideInRight 320ms cubic-bezier(0.2, 0, 0, 1) both; }
+    .animate-slide-left { animation: slideInLeft 320ms cubic-bezier(0.2, 0, 0, 1) both; }
+    .stagger-item { opacity: 0; animation: fadeSlideUp 320ms cubic-bezier(0.2, 0, 0, 1) forwards; }
+    .stagger-1 { animation-delay: 40ms; }
+    .stagger-2 { animation-delay: 90ms; }
+    .stagger-3 { animation-delay: 140ms; }
+    .stagger-4 { animation-delay: 190ms; }
+    .stagger-5 { animation-delay: 240ms; }
+    .animate-float-slow { animation: floatSlow 5s ease-in-out infinite; }
+    .animate-float-delayed { animation: floatSlow 6s ease-in-out 1.2s infinite; }
+    .animate-orbit { animation: pulseOrbit 4s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-card-enter, .animate-panel-enter, .animate-slide-right,
+      .animate-slide-left, .stagger-item, .animate-float-slow,
+      .animate-float-delayed, .animate-orbit {
+        animation: none !important;
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-surface text-on-surface">
+    <!-- Minimal Header -->
+    <header class="bg-surface-container-low border-b border-outline-variant">
+      <div class="max-w-6xl mx-auto px-base lg:px-xl py-md flex items-center justify-between gap-base">
+        <a href="/" class="inline-flex items-center gap-sm text-on-surface rounded-sm shrink-0">
+          <span class="w-9 h-9 rounded-md bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_stories</span>
+          </span>
+          <span class="font-headline text-headline-md text-on-surface">DocuChat</span>
+        </a>
+
+        <span class="hidden sm:inline-flex items-center gap-xs px-md py-sm rounded-md bg-surface-container-high border border-outline-variant font-label text-label-sm text-on-surface-variant">
+          <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">bolt</span>
+          RAG con Gemini + ChromaDB
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Auth Workspace -->
+    <main class="flex-1 flex items-center justify-center px-base lg:px-xl py-xl">
+      <div class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[0.95fr_1.05fr] rounded-xl bg-surface-container border border-outline-variant overflow-hidden animate-card-enter">
+        <!-- Left Animated Visual Panel (Desktop) -->
+        <aside id="auth-aside" class="hidden lg:flex flex-col justify-between p-xl bg-surface-container-lowest border-r border-outline-variant">
+          <div id="aside-copy" class="flex flex-col gap-sm">
+            <h1 id="aside-title" class="font-headline text-headline-lg text-on-surface text-balance">
+              Tus PDFs, indexados y listos para conversar
+            </h1>
+            <p id="aside-desc" class="font-body text-body-md text-on-surface-variant text-pretty">
+              Accede a tus colecciones privadas, consulta fuentes exactas y retoma tus hilos en cualquier momento.
+            </p>
+          </div>
+
+          <!-- Animated RAG Illustration -->
+          <div class="relative py-lg flex items-center justify-center">
+            <svg id="rag-svg" viewBox="0 0 320 220" class="w-full max-w-xs transition-transform duration-message-enter ease-message-enter" aria-hidden="true">
+              <circle cx="160" cy="110" r="82" fill="none" stroke="#464554" stroke-width="1.5" stroke-dasharray="6 6" class="animate-orbit" style="transform-box: fill-box; transform-origin: center;"></circle>
+              <g class="animate-float-slow" style="transform-box: fill-box; transform-origin: center;">
+                <rect x="42" y="44" width="96" height="64" rx="10" fill="#171F33" stroke="#464554" stroke-width="1.5"></rect>
+                <rect x="56" y="60" width="44" height="6" rx="3" fill="#C0C1FF"></rect>
+                <rect x="56" y="74" width="68" height="5" rx="2.5" fill="#908FA0"></rect>
+                <rect x="56" y="86" width="52" height="5" rx="2.5" fill="#908FA0"></rect>
+              </g>
+              <g class="animate-float-delayed" style="transform-box: fill-box; transform-origin: center;">
+                <rect x="176" y="108" width="106" height="68" rx="10" fill="#222A3D" stroke="#6366F1" stroke-width="1.5"></rect>
+                <rect x="192" y="124" width="54" height="6" rx="3" fill="#4EDEA3"></rect>
+                <rect x="192" y="138" width="74" height="5" rx="2.5" fill="#DAE2FD"></rect>
+                <rect x="192" y="150" width="46" height="5" rx="2.5" fill="#C7C4D7"></rect>
+              </g>
+              <path d="M138 76 C164 76, 152 142, 176 142" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-linecap="round"></path>
+              <circle cx="138" cy="76" r="4" fill="#C0C1FF"></circle>
+              <circle cx="176" cy="142" r="4" fill="#4EDEA3"></circle>
+            </svg>
+          </div>
+
+          <div class="flex items-center gap-sm pt-base border-t border-outline-variant">
+            <span id="aside-icon" class="material-symbols-outlined text-success text-title-md" aria-hidden="true">verified_user</span>
+            <span id="aside-badge" class="font-label text-label-sm text-on-surface-variant">
+              Cada usuario cuenta con su propio espacio aislado de documentos.
+            </span>
+          </div>
+        </aside>
+
+        <!-- Right Interactive Auth Forms -->
+        <section class="p-lg sm:p-xl flex flex-col gap-lg">
+          <!-- Tab Switcher -->
+          <div class="relative grid grid-cols-2 p-xs rounded-lg bg-surface-container-lowest border border-outline-variant" role="tablist" aria-label="Modo de acceso">
+            <div id="tab-indicator" aria-hidden="true" class="absolute top-xs bottom-xs left-xs w-[calc(50%-4px)] rounded-md bg-primary-container transition-transform duration-message-enter ease-message-enter"></div>
+
+            <button id="tab-login" role="tab" aria-selected="true" aria-controls="panel-login" type="button" class="relative z-10 py-sm px-base rounded-md font-label text-label-lg text-on-primary-container transition-colors text-center">
+              Iniciar sesión
+            </button>
+
+            <button id="tab-register" role="tab" aria-selected="false" aria-controls="panel-register" type="button" class="relative z-10 py-sm px-base rounded-md font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors text-center">
+              Registrarse
+            </button>
+          </div>
+
+          <!-- Panel 1: Login -->
+          <div id="panel-login" role="tabpanel" aria-labelledby="tab-login" class="animate-panel-enter flex flex-col gap-lg">
+            <div class="flex flex-col gap-xs">
+              <h2 class="font-headline text-headline-md text-on-surface">Bienvenido de nuevo</h2>
+              <p class="font-body text-body-md text-on-surface-variant">
+                Ingresa tus credenciales para continuar con tus colecciones.
+              </p>
+            </div>
+
+            <form method="POST" action="{% url 'login' %}" id="login-form" class="flex flex-col gap-base">
+              {% csrf_token %}
+              <input type="hidden" name="form_type" value="login">
+
+              <!-- Email -->
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-lg text-on-surface">Correo electrónico</span>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-md text-outline pointer-events-none" aria-hidden="true">mail</span>
+                  {{ login_form.username }}
+                </div>
+                {% if login_form.username.errors %}
+                <span class="font-label text-label-sm text-error">{{ login_form.username.errors.0 }}</span>
+                {% endif %}
+              </label>
+
+              <!-- Password -->
+              <label class="flex flex-col gap-xs">
+                <span class="font-label text-label-lg text-on-surface">Contraseña</span>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-md text-outline pointer-events-none" aria-hidden="true">lock</span>
+                  {{ login_form.password }}
+                  <button type="button" data-toggle-target="id_password" aria-label="Mostrar contraseña" class="toggle-pw-btn absolute right-md text-on-surface-variant hover:text-on-surface transition-colors">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+                {% if login_form.password.errors %}
+                <span class="font-label text-label-sm text-error">{{ login_form.password.errors.0 }}</span>
+                {% endif %}
+              </label>
+
+              <!-- Errores globales -->
+              {% if login_form.non_field_errors %}
+              <div class="p-md rounded-md bg-error-container border border-error text-on-error-container flex items-center gap-sm">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">error</span>
+                <p class="font-body text-body-md">{{ login_form.non_field_errors.0 }}</p>
+              </div>
+              {% endif %}
+
+              <!-- Submit -->
+              <button id="login-submit-btn" type="submit" class="w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:bg-brand-indigo active:scale-95 transition-all">
+                <span class="login-label">Iniciar sesión</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">login</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Panel 2: Register -->
+          <div id="panel-register" role="tabpanel" aria-labelledby="tab-register" hidden class="animate-slide-right flex flex-col gap-lg">
+            <div class="flex flex-col gap-xs stagger-item stagger-1">
+              <h2 class="font-headline text-headline-md text-on-surface">Crea tu cuenta</h2>
+              <p class="font-body text-body-md text-on-surface-variant">
+                Empieza a subir PDFs y consultar tus documentos en segundos.
+              </p>
+            </div>
+
+            <form method="POST" action="{% url 'login' %}" id="register-form" class="flex flex-col gap-base">
+              {% csrf_token %}
+              <input type="hidden" name="form_type" value="register">
+
+              <!-- Nombre -->
+              <label class="flex flex-col gap-xs stagger-item stagger-2">
+                <span class="font-label text-label-lg text-on-surface">Nombre completo</span>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-md text-outline pointer-events-none" aria-hidden="true">person</span>
+                  {{ register_form.first_name }}
+                </div>
+                {% if register_form.first_name.errors %}
+                <span class="font-label text-label-sm text-error">{{ register_form.first_name.errors.0 }}</span>
+                {% endif %}
+              </label>
+
+              <!-- Usuario -->
+              <label class="flex flex-col gap-xs stagger-item stagger-2">
+                <span class="font-label text-label-lg text-on-surface">Usuario</span>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-md text-outline pointer-events-none" aria-hidden="true">badge</span>
+                  {{ register_form.username }}
+                </div>
+                {% if register_form.username.errors %}
+                <span class="font-label text-label-sm text-error">{{ register_form.username.errors.0 }}</span>
+                {% endif %}
+              </label>
+
+              <!-- Email -->
+              <label class="flex flex-col gap-xs stagger-item stagger-3">
+                <span class="font-label text-label-lg text-on-surface">Correo electrónico</span>
+                <div class="relative flex items-center">
+                  <span class="material-symbols-outlined absolute left-md text-outline pointer-events-none" aria-hidden="true">mail</span>
+                  {{ register_form.email }}
+                </div>
+                {% if register_form.email.errors %}
+                <span class="font-label text-label-sm text-error">{{ register_form.email.errors.0 }}</span>
+                {% endif %}
+              </label>
+
+              <!-- Passwords -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-base stagger-item stagger-4">
+                <label class="flex flex-col gap-xs">
+                  <span class="font-label text-label-lg text-on-surface">Contraseña</span>
+                  <div class="relative flex items-center">
+                    <span class="material-symbols-outlined absolute left-md text-outline pointer-events-none" aria-hidden="true">lock</span>
+                    {{ register_form.password1 }}
+                    <button type="button" data-toggle-target="id_password1" aria-label="Mostrar contraseña" class="toggle-pw-btn absolute right-md text-on-surface-variant hover:text-on-surface transition-colors">
+                      <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                    </button>
+                  </div>
+                  {% if register_form.password1.errors %}
+                  <span class="font-label text-label-sm text-error">{{ register_form.password1.errors.0 }}</span>
+                  {% endif %}
+                </label>
+
+                <label class="flex flex-col gap-xs">
+                  <span class="font-label text-label-lg text-on-surface">Confirmar</span>
+                  <div class="relative flex items-center">
+                    <span class="material-symbols-outlined absolute left-md text-outline pointer-events-none" aria-hidden="true">verified_user</span>
+                    {{ register_form.password2 }}
+                  </div>
+                  {% if register_form.password2.errors %}
+                  <span class="font-label text-label-sm text-error">{{ register_form.password2.errors.0 }}</span>
+                  {% endif %}
+                </label>
+              </div>
+
+              <!-- Errores globales -->
+              {% if register_form.non_field_errors %}
+              <div class="p-md rounded-md bg-error-container border border-error text-on-error-container flex items-center gap-sm">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">error</span>
+                <p class="font-body text-body-md">{{ register_form.non_field_errors.0 }}</p>
+              </div>
+              {% endif %}
+
+              <!-- Submit -->
+              <button id="register-submit-btn" type="submit" class="stagger-item stagger-5 w-full inline-flex items-center justify-center gap-sm px-lg py-md rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:bg-brand-indigo active:scale-95 transition-all">
+                <span class="register-label">Crear cuenta</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">person_add</span>
+              </button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-surface-container-low border-t border-outline-variant">
+      <div class="max-w-6xl mx-auto px-base lg:px-xl py-md flex flex-col sm:flex-row items-center justify-between gap-sm">
+        <span class="font-label text-label-sm text-on-surface-variant">
+          DocuChat RAG · Django + Gemini + ChromaDB
+        </span>
+        <span class="font-mono text-mono-sm text-outline tabular-nums">
+          gemini-embedding-001
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+      const tabIndicator = document.getElementById('tab-indicator');
+      const panelLogin = document.getElementById('panel-login');
+      const panelRegister = document.getElementById('panel-register');
+      const asideCopy = document.getElementById('aside-copy');
+      const asideTitle = document.getElementById('aside-title');
+      const asideDesc = document.getElementById('aside-desc');
+      const asideBadge = document.getElementById('aside-badge');
+      const asideIcon = document.getElementById('aside-icon');
+      const ragSvg = document.getElementById('rag-svg');
+
+      // Tab inicial según si hay errores
+      const tabInicial = '{{ tab_activo|default:"login" }}';
+
+      function replayAnimation(el, className) {
+        if (!el) return;
+        el.classList.remove(className);
+        void el.offsetWidth;
+        el.classList.add(className);
+      }
+
+      function switchTab(mode) {
+        const isLogin = mode === 'login';
+        tabLogin.setAttribute('aria-selected', String(isLogin));
+        tabRegister.setAttribute('aria-selected', String(!isLogin));
+        tabIndicator.style.transform = isLogin ? 'translateX(0%)' : 'translateX(100%)';
+
+        if (isLogin) {
+          tabLogin.classList.add('text-on-primary-container');
+          tabLogin.classList.remove('text-on-surface-variant');
+          tabRegister.classList.add('text-on-surface-variant');
+          tabRegister.classList.remove('text-on-primary-container');
+          panelRegister.hidden = true;
+          panelLogin.hidden = false;
+          replayAnimation(panelLogin, 'animate-slide-left');
+          asideTitle.textContent = 'Tus PDFs, indexados y listos para conversar';
+          asideDesc.textContent = 'Accede a tus colecciones privadas, consulta fuentes exactas y retoma tus hilos en cualquier momento.';
+          asideBadge.textContent = 'Cada usuario cuenta con su propio espacio aislado de documentos.';
+          asideIcon.textContent = 'verified_user';
+          ragSvg.style.transform = 'scale(1) rotate(0deg)';
+          replayAnimation(asideCopy, 'animate-slide-left');
+        } else {
+          tabRegister.classList.add('text-on-primary-container');
+          tabRegister.classList.remove('text-on-surface-variant');
+          tabLogin.classList.add('text-on-surface-variant');
+          tabLogin.classList.remove('text-on-primary-container');
+          panelLogin.hidden = true;
+          panelRegister.hidden = false;
+          replayAnimation(panelRegister, 'animate-slide-right');
+          panelRegister.querySelectorAll('.stagger-item').forEach(function (el) {
+            el.style.animation = 'none';
+            void el.offsetWidth;
+            el.style.animation = '';
+          });
+          asideTitle.textContent = 'Empieza a organizar tus PDFs con IA';
+          asideDesc.textContent = 'Crea tu cuenta gratuita, sube tus primeros apuntes y obtén respuestas verificables al instante.';
+          asideBadge.textContent = 'Indexación automática con gemini-embedding-001 y ChromaDB.';
+          asideIcon.textContent = 'auto_awesome';
+          ragSvg.style.transform = 'scale(1.06) rotate(-4deg)';
+          replayAnimation(asideCopy, 'animate-slide-right');
+        }
+      }
+
+      tabLogin.addEventListener('click', function () { switchTab('login'); });
+      tabRegister.addEventListener('click', function () { switchTab('register'); });
+
+      // Mostrar/ocultar contraseña
+      document.querySelectorAll('.toggle-pw-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const target = document.getElementById(btn.getAttribute('data-toggle-target'));
+          if (!target) return;
+          const isPw = target.type === 'password';
+          target.type = isPw ? 'text' : 'password';
+          btn.querySelector('span').textContent = isPw ? 'visibility_off' : 'visibility';
+        });
+      });
+
+      // Feedback de loading al enviar (SIN preventDefault → el form se envía)
+      function bindSubmitFeedback(formId, btnId, labelClass, loadingText, defaultText) {
+        const form = document.getElementById(formId);
+        const btn = document.getElementById(btnId);
+        if (!form || !btn) return;
+        form.addEventListener('submit', function () {
+          const label = btn.querySelector('.' + labelClass);
+          btn.disabled = true;
+          if (label) label.textContent = loadingText;
+        });
+      }
+
+      bindSubmitFeedback('login-form', 'login-submit-btn', 'login-label', 'Verificando...', 'Iniciar sesión');
+      bindSubmitFeedback('register-form', 'register-submit-btn', 'register-label', 'Creando cuenta...', 'Crear cuenta');
+
+      // Abrir tab correcto si hay errores del formulario de registro
+      if (tabInicial === 'register' || window.location.hash === '#panel-register') {
+        switchTab('register');
+      }
+    })();
+  </script>
+</body>
+</html>

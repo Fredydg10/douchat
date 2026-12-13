@@ -1,0 +1,334 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocuChat RAG — Pregúntale a tus documentos</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#C0C1FF',
+            'on-primary': '#1000A9',
+            'primary-container': '#494BD6',
+            'on-primary-container': '#F2EFFF',
+            'secondary': '#D0BCFF',
+            'on-secondary': '#3C0091',
+            'secondary-container': '#571BC1',
+            'on-secondary-container': '#E9DDFF',
+            'brand-indigo': '#6366F1',
+            'brand-violet': '#8B5CF6',
+            'surface': '#0F172A',
+            'surface-dim': '#0B1326',
+            'surface-bright': '#31394D',
+            'surface-container-lowest': '#060E20',
+            'surface-container-low': '#131B2E',
+            'surface-container': '#171F33',
+            'surface-container-high': '#222A3D',
+            'surface-container-highest': '#2D3449',
+            'on-surface': '#F8FAFC',
+            'on-surface-variant': '#C7C4D7',
+            'outline': '#908FA0',
+            'outline-variant': '#464554',
+            'bot-bubble': '#334155',
+            'on-bot-bubble': '#F8FAFC',
+            'success': '#4EDEA3',
+            'on-success': '#003824',
+            'success-container': '#005236',
+            'on-success-container': '#6FFBBE',
+            'error': '#FFB3AD',
+            'on-error': '#68000A',
+            'error-container': '#930013',
+            'on-error-container': '#FFDAD7',
+          },
+          borderRadius: {
+            'sm': '6px',
+            'DEFAULT': '8px',
+            'md': '12px',
+            'lg': '16px',
+            'xl': '20px',
+            'full': '9999px',
+          },
+          spacing: {
+            'xs': '4px',
+            'sm': '8px',
+            'md': '12px',
+            'base': '16px',
+            'lg': '24px',
+            'xl': '32px',
+            '2xl': '48px',
+            'sidebar': '280px',
+          },
+          fontFamily: {
+            'display': ['"Alatsi"', 'sans-serif'],
+            'headline': ['"Alatsi"', 'sans-serif'],
+            'title': ['"Instrument Sans"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Instrument Sans"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '400' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+            'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'message-enter': '220ms',
+          },
+          transitionDelay: {
+            'state-change': '0ms',
+            'message-enter': '0ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'message-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-surface text-on-surface">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-surface-container-low border-b border-outline-variant">
+      <div class="max-w-6xl mx-auto px-sm sm:px-base lg:px-xl py-md flex items-center justify-between gap-xs">
+        <a href="/" class="inline-flex items-center gap-xs sm:gap-sm text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-sm shrink-0">
+          <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-md bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_stories</span>
+          </span>
+          <span class="font-headline text-headline-md text-on-surface">DocuChat</span>
+        </a>
+
+        <nav aria-label="Acceso de usuario" class="flex items-center gap-xs sm:gap-sm shrink-0">
+          <a href="{% url 'login' %}" class="inline-flex items-center justify-center gap-sm px-sm sm:px-base py-sm rounded-md bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-lg">Iniciar sesión</span>
+          </a>
+          <a href="{% url 'register' %}" class="inline-flex items-center justify-center gap-sm px-sm sm:px-base py-sm rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:bg-brand-indigo focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+            <span class="font-label text-label-lg">Registrarse</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <!-- Hero Section -->
+      <section class="max-w-6xl mx-auto px-base lg:px-xl py-2xl">
+        <div class="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] items-center gap-xl">
+          <div class="flex flex-col items-start gap-lg">
+            <h1 class="font-display text-display-lg-mobile lg:text-display-lg text-on-surface text-balance">
+              Pregúntale a tus documentos
+            </h1>
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+              Sube tus PDFs y obtén respuestas instantáneas con IA. Consulta apuntes, manuales o artículos técnicos y verifica cada dato con su página exacta.
+            </p>
+            <div class="flex flex-wrap items-center gap-base">
+              <a href="{% url 'register' %}" class="inline-flex items-center justify-center gap-sm px-lg py-md rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:bg-brand-indigo focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+                <span class="font-label text-label-lg">Probar ahora</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </a>
+              <span class="font-label text-label-sm text-on-surface-variant">
+                Compatible con colecciones multi-PDF
+              </span>
+            </div>
+          </div>
+
+          <!-- Product Preview Card -->
+          <div class="p-lg rounded-xl bg-surface-container border border-outline-variant flex flex-col gap-base">
+            <div class="flex items-center justify-between gap-sm pb-sm border-b border-outline-variant">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">folder_open</span>
+                <span class="font-title text-title-md text-on-surface truncate">Sistemas Distribuidos</span>
+              </div>
+              <span class="font-mono text-mono-sm text-success tabular-nums shrink-0">3 PDFs listos</span>
+            </div>
+
+            <div class="flex flex-col gap-base">
+              <div class="flex justify-end">
+                <div class="max-w-xs px-base py-md rounded-lg rounded-br-sm bg-primary-container text-on-primary-container">
+                  <p class="font-body text-body-md text-pretty">
+                    ¿Qué garantiza Raft ante una partición de red?
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-sm">
+                <div class="px-base py-md rounded-lg rounded-tl-sm bg-bot-bubble text-on-bot-bubble">
+                  <p class="font-body text-body-md text-pretty">
+                    Solo la partición con mayoría de nodos puede elegir líder y confirmar escrituras, priorizando consistencia sobre disponibilidad.
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-sm">
+                  <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-highest border border-outline-variant text-primary">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">description</span>
+                    <span class="font-mono text-mono-sm tabular-nums">paper_raft_2014.pdf · pág. 9</span>
+                  </span>
+                  <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-highest border border-outline-variant text-primary">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">description</span>
+                    <span class="font-mono text-mono-sm tabular-nums">cap_theorem_brewer.pdf · pág. 5</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works Section -->
+      <section class="bg-surface-container-lowest border-y border-outline-variant">
+        <div class="max-w-6xl mx-auto px-base lg:px-xl py-2xl flex flex-col gap-xl">
+          <div class="flex flex-col gap-xs">
+            <h2 class="font-headline text-headline-lg text-on-surface">
+              ¿Cómo funciona?
+            </h2>
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose">
+              De tus archivos PDF a respuestas con fuentes en tres pasos directos.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-lg items-stretch">
+            <!-- Step 1: Sube -->
+            <article class="h-full p-lg rounded-lg bg-surface-container border border-outline-variant flex flex-col gap-base">
+              <div class="w-10 h-10 rounded-md bg-surface-container-highest text-primary inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-headline text-headline-md text-on-surface">Sube</h3>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                  Crea una colección y arrastra tus PDFs. El sistema extrae el texto e indexa cada página automáticamente.
+                </p>
+              </div>
+            </article>
+
+            <!-- Step 2: Pregunta -->
+            <article class="h-full p-lg rounded-lg bg-surface-container border border-outline-variant flex flex-col gap-base">
+              <div class="w-10 h-10 rounded-md bg-surface-container-highest text-primary inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">forum</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-headline text-headline-md text-on-surface">Pregunta</h3>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                  Escribe dudas concretas en lenguaje natural sobre uno o varios documentos de la misma colección.
+                </p>
+              </div>
+            </article>
+
+            <!-- Step 3: Recibe respuesta -->
+            <article class="h-full p-lg rounded-lg bg-surface-container border border-outline-variant flex flex-col gap-base">
+              <div class="w-10 h-10 rounded-md bg-surface-container-highest text-success inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">fact_check</span>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-headline text-headline-md text-on-surface">Recibe respuesta</h3>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                  Obtén una síntesis clara generada con Gemini junto a las citas exactas de archivo y número de página.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features Section -->
+      <section class="max-w-6xl mx-auto px-base lg:px-xl py-2xl">
+        <div class="grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] gap-xl items-start">
+          <div class="flex flex-col gap-base">
+            <h2 class="font-headline text-headline-lg text-on-surface text-balance">
+              Respuestas fundamentadas en tus propios archivos
+            </h2>
+            <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+              Cada usuario cuenta con sus colecciones privadas indexadas con embeddings vectoriales para consultar documentación extensa sin perder precisión.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-base">
+            <!-- Feature 1: RAG -->
+            <article class="p-lg rounded-lg bg-surface-container border border-outline-variant flex items-start gap-base">
+              <span class="material-symbols-outlined text-primary text-headline-md shrink-0" aria-hidden="true">search_insights</span>
+              <div class="flex flex-col gap-xs">
+                <header>
+                  <h3 class="font-title text-title-md text-on-surface">Recuperación RAG</h3>
+                </header>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                  Combina embeddings de Gemini y búsqueda vectorial en ChromaDB para encontrar los fragmentos más relevantes antes de redactar la respuesta.
+                </p>
+              </div>
+            </article>
+
+            <!-- Feature 2: Citas de fuentes -->
+            <article class="p-lg rounded-lg bg-surface-container border border-outline-variant flex items-start gap-base">
+              <span class="material-symbols-outlined text-primary text-headline-md shrink-0" aria-hidden="true">description</span>
+              <div class="flex flex-col gap-xs">
+                <header>
+                  <h3 class="font-title text-title-md text-on-surface">Citas de fuentes</h3>
+                </header>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                  Debajo de cada respuesta ves exactamente qué documento y qué página respaldan la explicación para verificarla en segundos.
+                </p>
+              </div>
+            </article>
+
+            <!-- Feature 3: Multi-PDF -->
+            <article class="p-lg rounded-lg bg-surface-container border border-outline-variant flex items-start gap-base">
+              <span class="material-symbols-outlined text-primary text-headline-md shrink-0" aria-hidden="true">library_books</span>
+              <div class="flex flex-col gap-xs">
+                <header>
+                  <h3 class="font-title text-title-md text-on-surface">Colecciones multi-PDF</h3>
+                </header>
+                <p class="font-body text-body-md text-on-surface-variant text-pretty">
+                  Agrupa múltiples PDFs por asignatura, proyecto o manual y haz preguntas que cruzan información entre todos ellos.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-surface-container-low border-t border-outline-variant">
+      <div class="max-w-6xl mx-auto px-base lg:px-xl py-lg flex flex-col sm:flex-row items-center justify-between gap-base">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">auto_stories</span>
+          <span class="font-label text-label-sm text-on-surface-variant">
+            DocuChat RAG · Django + Gemini + ChromaDB
+          </span>
+        </div>
+        <div class="flex items-center gap-lg">
+          <a href="{% url 'login' %}" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Iniciar sesión</a>
+          <a href="{% url 'register' %}" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Registrarse</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

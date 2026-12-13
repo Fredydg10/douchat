@@ -1,0 +1,152 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historial de conversaciones — DocuChat RAG</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#C0C1FF', 'on-primary': '#1000A9', 'primary-container': '#494BD6',
+            'on-primary-container': '#F2EFFF', 'secondary': '#D0BCFF',
+            'brand-indigo': '#6366F1', 'brand-violet': '#8B5CF6',
+            'surface': '#0F172A', 'surface-container-low': '#131B2E',
+            'surface-container': '#171F33', 'surface-container-high': '#222A3D',
+            'surface-container-highest': '#2D3449',
+            'on-surface': '#F8FAFC', 'on-surface-variant': '#C7C4D7',
+            'outline': '#908FA0', 'outline-variant': '#464554',
+            'bot-bubble': '#334155', 'on-bot-bubble': '#F8FAFC',
+            'success': '#4EDEA3', 'on-success': '#003824', 'success-container': '#005236',
+            'error': '#FFB3AD', 'on-error': '#68000A', 'error-container': '#930013',
+          },
+          borderRadius: { 'sm': '6px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+          spacing: { 'xs': '4px', 'sm': '8px', 'md': '12px', 'base': '16px', 'lg': '24px', 'xl': '32px', '2xl': '48px', 'sidebar': '280px' },
+          fontFamily: {
+            'headline': ['"Alatsi"', 'sans-serif'], 'title': ['"Instrument Sans"', 'sans-serif'],
+            'body': ['"Instrument Sans"', 'sans-serif'], 'label': ['"Instrument Sans"', 'sans-serif'],
+            'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+          fontSize: {
+            'headline-lg': ['28px', { lineHeight: '34px', fontWeight: '400' }],
+            'headline-md': ['22px', { lineHeight: '28px', fontWeight: '400' }],
+            'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '21px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+          },
+          transitionDuration: { 'state-change': '120ms' },
+          transitionTimingFunction: { 'state-change': 'ease-out' },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-surface text-on-surface">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-surface-container-low border-b border-outline-variant">
+      <div class="max-w-6xl mx-auto px-base lg:px-xl py-md flex items-center justify-between gap-base">
+        <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-sm text-on-surface shrink-0">
+          <span class="w-9 h-9 rounded-md bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_stories</span>
+          </span>
+          <span class="font-headline text-headline-md text-on-surface">DocuChat</span>
+        </a>
+
+        <div class="flex items-center gap-sm sm:gap-base shrink-0">
+          <div class="hidden sm:inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-high border border-outline-variant">
+            <span class="material-symbols-outlined text-primary text-body-md" aria-hidden="true">account_circle</span>
+            <span class="font-label text-label-sm text-on-surface">{{ request.user.username }}</span>
+          </div>
+          <a href="{% url 'logout' %}" class="inline-flex items-center justify-center gap-xs px-md sm:px-base py-sm rounded-md bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-bright transition-colors">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">logout</span>
+            <span class="font-label text-label-lg">Cerrar sesión</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-base lg:px-xl py-xl flex flex-col gap-xl">
+      <!-- Page Header -->
+      <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-base">
+        <div class="flex flex-col gap-xs">
+          <h1 class="font-headline text-headline-lg text-on-surface">Historial de conversaciones</h1>
+          <p class="font-body text-body-md text-on-surface-variant">
+            Reanuda cualquier consulta anterior manteniendo el contexto de sus documentos.
+          </p>
+        </div>
+
+        <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-xs px-base py-sm rounded-md bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-bright transition-colors shrink-0">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">folder_open</span>
+          <span class="font-label text-label-lg">Ver colecciones</span>
+        </a>
+      </section>
+
+      <!-- Lista de conversaciones -->
+      <section aria-label="Conversaciones pasadas">
+        <ul class="flex flex-col gap-base">
+          {% if conversaciones %}
+            {% for conv in conversaciones %}
+            <li class="history-item p-lg rounded-lg bg-surface-container border border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-base">
+              <div class="flex flex-col gap-xs min-w-0">
+                <div class="flex items-center gap-sm">
+                  <span class="material-symbols-outlined text-primary text-title-md shrink-0" aria-hidden="true">chat_bubble</span>
+                  <h2 class="font-title text-title-md text-on-surface truncate">
+                    {{ conv.titulo }}
+                  </h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-md">
+                  <span class="font-label text-label-sm text-primary">{{ conv.coleccion.nombre }}</span>
+                  <span class="font-label text-label-sm text-on-surface-variant tabular-nums">{{ conv.fecha_actualizacion|date:"d M Y · H:i" }}</span>
+                  <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">{{ conv.mensajes_count }} mensajes</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-sm shrink-0">
+                <a href="{% url 'chat_coleccion' conv.coleccion.id %}" class="inline-flex items-center gap-xs px-base py-sm rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:bg-brand-indigo transition-colors">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">play_arrow</span>
+                  <span class="font-label text-label-lg">Reanudar</span>
+                </a>
+                <form method="POST" action="{% url 'eliminar_conversacion' conv.id %}" class="inline">
+                  {% csrf_token %}
+                  <button type="submit" class="inline-flex items-center gap-xs px-md py-sm rounded-md bg-surface-container-high text-error font-label text-label-sm hover:bg-error-container hover:text-on-error-container transition-colors">
+                    <span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>
+                    <span class="font-label text-label-sm">Eliminar</span>
+                  </button>
+                </form>
+              </div>
+            </li>
+            {% endfor %}
+          {% else %}
+            <li class="p-xl rounded-lg bg-surface-container border border-outline-variant flex flex-col items-center justify-center gap-base text-center">
+              <span class="material-symbols-outlined text-primary text-headline-lg" aria-hidden="true">chat_bubble_outline</span>
+              <h3 class="font-headline text-headline-md text-on-surface">Aún no tienes conversaciones</h3>
+              <p class="font-body text-body-md text-on-surface-variant max-w-md">
+                Abre una colección y haz tu primera pregunta para empezar a construir tu historial.
+              </p>
+              <a href="{% url 'dashboard' %}" class="inline-flex items-center gap-xs px-lg py-md rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:bg-brand-indigo transition-colors">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+                <span class="font-label text-label-lg">Ir al dashboard</span>
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

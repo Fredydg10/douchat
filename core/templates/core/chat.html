@@ -1,0 +1,303 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat — {{ coleccion.nombre }}</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#C0C1FF', 'on-primary': '#1000A9', 'primary-container': '#494BD6',
+            'on-primary-container': '#F2EFFF', 'secondary': '#D0BCFF', 'on-secondary': '#3C0091',
+            'secondary-container': '#571BC1', 'on-secondary-container': '#E9DDFF',
+            'brand-indigo': '#6366F1', 'brand-violet': '#8B5CF6',
+            'surface': '#0F172A', 'surface-dim': '#0B1326', 'surface-bright': '#31394D',
+            'surface-container-lowest': '#060E20', 'surface-container-low': '#131B2E',
+            'surface-container': '#171F33', 'surface-container-high': '#222A3D',
+            'surface-container-highest': '#2D3449',
+            'on-surface': '#F8FAFC', 'on-surface-variant': '#C7C4D7',
+            'outline': '#908FA0', 'outline-variant': '#464554',
+            'bot-bubble': '#334155', 'on-bot-bubble': '#F8FAFC',
+            'success': '#4EDEA3', 'on-success': '#003824', 'success-container': '#005236',
+            'on-success-container': '#6FFBBE',
+            'error': '#FFB3AD', 'on-error': '#68000A', 'error-container': '#930013',
+            'on-error-container': '#FFDAD7',
+          },
+          borderRadius: { 'sm': '6px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+          spacing: { 'xs': '4px', 'sm': '8px', 'md': '12px', 'base': '16px', 'lg': '24px', 'xl': '32px', '2xl': '48px', 'sidebar': '280px' },
+          fontFamily: {
+            'display': ['"Alatsi"', 'sans-serif'], 'headline': ['"Alatsi"', 'sans-serif'],
+            'title': ['"Instrument Sans"', 'sans-serif'], 'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Instrument Sans"', 'sans-serif'], 'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '400' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+            'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+          transitionDuration: { 'state-change': '120ms', 'message-enter': '220ms' },
+          transitionTimingFunction: { 'state-change': 'ease-out', 'message-enter': 'cubic-bezier(0.2, 0, 0, 1)' },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-surface text-on-surface">
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 flex items-center justify-between gap-base px-base lg:px-lg py-md bg-surface-container-low border-b border-outline-variant">
+      <div class="flex items-center gap-md min-w-0">
+        <a href="{% url 'dashboard' %}" aria-label="Volver al panel" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface-container-high text-on-surface hover:bg-surface-bright transition-colors shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+        </a>
+
+        <div class="flex flex-col min-w-0">
+          <div class="flex items-center gap-sm">
+            <h1 class="font-headline text-headline-md text-on-surface truncate">{{ coleccion.nombre }}</h1>
+            <span class="hidden sm:inline-flex items-center gap-xs px-sm py-xs rounded-full bg-surface-container-highest text-primary">
+              <span class="material-symbols-outlined text-label-sm" aria-hidden="true">database</span>
+              <span class="font-label text-label-sm tabular-nums">{{ documentos.count }} documentos</span>
+            </span>
+          </div>
+          <p class="font-label text-label-sm text-on-surface-variant truncate">
+            Colección activa · Gemini + ChromaDB
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-sm shrink-0">
+        <button id="toggle-sidebar-btn" type="button" aria-label="Ver documentos" class="lg:hidden inline-flex items-center gap-xs px-md py-sm rounded-md bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-sm hover:bg-surface-bright transition-colors">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">folder_open</span>
+          <span class="font-label text-label-sm">Documentos</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 grid grid-cols-1 lg:grid-cols-[280px_1fr] min-h-[calc(100vh-73px)]">
+      <!-- Left Sidebar: Document List -->
+      <aside id="documents-sidebar" aria-label="Documentos de la colección" class="hidden lg:flex flex-col justify-between gap-lg p-base bg-surface-container-lowest border-r border-outline-variant">
+        <div class="flex flex-col gap-base">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 class="font-title text-title-md text-on-surface">Documentos</h2>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+              {{ documentos.count }}/{{ documentos.count }} listos
+            </span>
+          </div>
+
+          <ul id="document-list" class="flex flex-col gap-sm">
+            {% for doc in documentos %}
+            <li>
+              <div data-doc-name="{{ doc.nombre }}" class="doc-item w-full p-md rounded-md bg-surface-container-low border border-outline-variant hover:bg-surface-container-high transition-colors flex items-center justify-between gap-sm">
+                <header class="flex items-center gap-sm min-w-0">
+                  <span class="material-symbols-outlined text-primary shrink-0" aria-hidden="true">description</span>
+                  <div class="min-w-0">
+                    <h3 class="font-body text-body-md text-on-surface truncate">{{ doc.nombre }}</h3>
+                    <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                      {% if doc.paginas %}{{ doc.paginas }} págs.{% else %}Indexado{% endif %}
+                    </p>
+                  </div>
+                </header>
+                <span class="material-symbols-outlined text-success shrink-0" aria-label="Listo" title="Listo">check_circle</span>
+              </div>
+            </li>
+            {% empty %}
+            <li class="p-md rounded-md bg-surface-container-low border border-outline-variant text-center">
+              <p class="font-body text-body-md text-on-surface-variant">Sin documentos</p>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="p-md rounded-md bg-surface-container border border-outline-variant flex flex-col gap-xs">
+          <div class="flex items-center gap-xs">
+            <span class="material-symbols-outlined text-success text-body-md" aria-hidden="true">verified</span>
+            <span class="font-label text-label-sm text-on-surface">Modelo de citas activo</span>
+          </div>
+          <p class="font-label text-label-sm text-on-surface-variant text-pretty">
+            Cada respuesta muestra el PDF y la página exacta recuperada.
+          </p>
+        </div>
+      </aside>
+
+      <!-- Right Main Area -->
+      <main class="flex flex-col justify-between bg-surface">
+        <!-- Messages Feed -->
+        <section aria-label="Mensajes del chat" class="flex-1 w-full max-w-4xl mx-auto px-base lg:px-xl py-lg flex flex-col gap-lg overflow-y-auto">
+          <!-- Suggested Questions Bar -->
+          {% if not mensajes %}
+          <div class="flex flex-wrap items-center gap-sm">
+            <span class="font-label text-label-sm text-on-surface-variant">Sugerencias:</span>
+            <button type="button" data-suggestion="¿De qué trata esta colección?" class="suggestion-chip inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-bright transition-colors">
+              <span class="font-label text-label-sm">¿De qué trata esta colección?</span>
+            </button>
+            <button type="button" data-suggestion="Resume los puntos principales" class="suggestion-chip inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-bright transition-colors">
+              <span class="font-label text-label-sm">Resume los puntos principales</span>
+            </button>
+            <button type="button" data-suggestion="¿Qué conceptos clave aparecen?" class="suggestion-chip inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-on-surface hover:bg-surface-bright transition-colors">
+              <span class="font-label text-label-sm">¿Qué conceptos clave aparecen?</span>
+            </button>
+          </div>
+          {% endif %}
+
+          <!-- Chat Thread -->
+          <div id="chat-messages" class="flex flex-col gap-lg">
+            {% for msg in mensajes %}
+              {% if msg.es_usuario %}
+              <!-- User Message -->
+              <div class="flex justify-end">
+                <div class="max-w-xl px-base py-md rounded-lg rounded-br-sm bg-primary-container text-on-primary-container flex flex-col gap-xs">
+                  <p class="font-body text-body-lg text-pretty">{{ msg.contenido }}</p>
+                  <span class="font-label text-label-sm text-on-primary-container opacity-80 self-end tabular-nums">
+                    {{ msg.fecha|date:"H:i" }}
+                  </span>
+                </div>
+              </div>
+              {% else %}
+              <!-- Bot Response -->
+              <div class="flex items-start gap-md">
+                <div class="w-9 h-9 rounded-full bg-surface-container-highest border border-outline-variant flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-primary text-title-md" aria-hidden="true">smart_toy</span>
+                </div>
+                <div class="flex flex-col gap-sm max-w-2xl">
+                  <div class="px-base py-md rounded-lg rounded-tl-sm bg-bot-bubble text-on-bot-bubble flex flex-col gap-sm">
+                    <p class="font-body text-body-lg text-pretty whitespace-pre-wrap">{{ msg.contenido }}</p>
+                  </div>
+
+                  {% if msg.fuentes %}
+                  <div class="flex flex-wrap items-center gap-sm">
+                    <span class="font-label text-label-sm text-on-surface-variant">Fuentes:</span>
+                    {% for fuente in msg.fuentes %}
+                    <button type="button" data-source-doc="{{ fuente.nombre }}" class="citation-chip inline-flex items-center gap-xs px-md py-xs rounded-full bg-surface-container-highest border border-outline-variant text-primary hover:bg-surface-bright transition-colors">
+                      <span class="material-symbols-outlined text-body-md" aria-hidden="true">description</span>
+                      <span class="font-mono text-mono-sm tabular-nums">
+                        {{ fuente.nombre }}{% if fuente.pagina %} · pág. {{ fuente.pagina }}{% endif %}
+                      </span>
+                    </button>
+                    {% endfor %}
+                  </div>
+                  {% endif %}
+                </div>
+              </div>
+              {% endif %}
+            {% empty %}
+            <!-- Estado vacío -->
+            <div class="flex-1 flex flex-col items-center justify-center gap-base text-center opacity-70 py-xl">
+              <div class="w-16 h-16 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-primary text-headline-lg" aria-hidden="true">forum</span>
+              </div>
+              <h3 class="font-headline text-headline-md text-on-surface">Empieza a preguntar</h3>
+              <p class="font-body text-body-md text-on-surface-variant max-w-md">
+                Escribe una duda sobre tus documentos y la IA responderá citando las fuentes exactas.
+              </p>
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <!-- Bottom Composer Dock -->
+        <footer class="sticky bottom-0 z-20 bg-surface-container-low border-t border-outline-variant px-base lg:px-xl py-base">
+          <form method="POST" id="chat-form" class="max-w-4xl mx-auto flex flex-col gap-sm">
+            {% csrf_token %}
+            <div class="flex items-end gap-sm p-sm rounded-lg bg-surface-container-high border border-outline-variant focus-within:border-primary">
+              <label for="question-input" class="sr-only">Escribe tu pregunta sobre los documentos</label>
+              <textarea id="question-input" name="pregunta" rows="2" placeholder="Haz una pregunta sobre tus PDFs..." class="flex-1 bg-transparent border-0 text-on-surface placeholder:text-outline font-body text-body-lg resize-none focus:ring-0 focus:outline-none p-sm">{{ pregunta_actual }}</textarea>
+
+              <button id="send-btn" type="submit" class="inline-flex items-center justify-center gap-sm px-base py-md rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:bg-brand-indigo transition-colors shrink-0">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">send</span>
+                <span class="font-label text-label-lg">Enviar</span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-sm px-xs">
+              <span class="font-label text-label-sm text-on-surface-variant">
+                Enter para enviar · Shift+Enter para nueva línea
+              </span>
+              <span class="font-mono text-mono-sm text-outline tabular-nums">
+                gemini-embedding-001
+              </span>
+            </div>
+          </form>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('chat-form');
+      const input = document.getElementById('question-input');
+      const messages = document.getElementById('chat-messages');
+      const sidebar = document.getElementById('documents-sidebar');
+      const toggleSidebarBtn = document.getElementById('toggle-sidebar-btn');
+
+      // Toggle sidebar en móvil
+      if (toggleSidebarBtn && sidebar) {
+        toggleSidebarBtn.addEventListener('click', function () {
+          sidebar.classList.toggle('hidden');
+          sidebar.classList.toggle('flex');
+        });
+      }
+
+      // Scroll al último mensaje
+      if (messages.lastElementChild) {
+        messages.lastElementChild.scrollIntoView({ behavior: 'auto', block: 'end' });
+      }
+
+      // Clic en sugerencias → rellena el input
+      document.querySelectorAll('.suggestion-chip').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          input.value = btn.getAttribute('data-suggestion');
+          input.focus();
+        });
+      });
+
+      // Clic en chip de cita → resalta documento en sidebar
+      document.querySelectorAll('.citation-chip').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          const docName = chip.getAttribute('data-source-doc');
+          document.querySelectorAll('.doc-item').forEach(function (item) {
+            const matches = item.getAttribute('data-doc-name') === docName;
+            item.classList.toggle('border-primary', matches);
+            item.classList.toggle('bg-surface-container-high', matches);
+            item.classList.toggle('border-outline-variant', !matches);
+          });
+        });
+      });
+
+      // Enter para enviar, Shift+Enter para nueva línea
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          form.requestSubmit();
+        }
+      });
+
+      // Auto-resize del textarea
+      input.addEventListener('input', function () {
+        input.style.height = 'auto';
+        input.style.height = Math.min(input.scrollHeight, 160) + 'px';
+      });
+    })();
+  </script>
+</body>
+</html>

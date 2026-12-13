@@ -1,0 +1,206 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subir documentos — Nueva colección</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#C0C1FF', 'on-primary': '#1000A9', 'primary-container': '#494BD6',
+            'on-primary-container': '#F2EFFF', 'secondary': '#D0BCFF', 'on-secondary': '#3C0091',
+            'secondary-container': '#571BC1', 'on-secondary-container': '#E9DDFF',
+            'brand-indigo': '#6366F1', 'brand-violet': '#8B5CF6',
+            'surface': '#0F172A', 'surface-dim': '#0B1326', 'surface-bright': '#31394D',
+            'surface-container-lowest': '#060E20', 'surface-container-low': '#131B2E',
+            'surface-container': '#171F33', 'surface-container-high': '#222A3D',
+            'surface-container-highest': '#2D3449',
+            'on-surface': '#F8FAFC', 'on-surface-variant': '#C7C4D7',
+            'outline': '#908FA0', 'outline-variant': '#464554',
+            'bot-bubble': '#334155', 'on-bot-bubble': '#F8FAFC',
+            'success': '#4EDEA3', 'on-success': '#003824', 'success-container': '#005236',
+            'on-success-container': '#6FFBBE',
+            'error': '#FFB3AD', 'on-error': '#68000A', 'error-container': '#930013',
+            'on-error-container': '#FFDAD7',
+          },
+          borderRadius: { 'sm': '6px', 'DEFAULT': '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', 'full': '9999px' },
+          spacing: { 'xs': '4px', 'sm': '8px', 'md': '12px', 'base': '16px', 'lg': '24px', 'xl': '32px', '2xl': '48px', 'sidebar': '280px' },
+          fontFamily: {
+            'display': ['"Alatsi"', 'sans-serif'], 'headline': ['"Alatsi"', 'sans-serif'],
+            'title': ['"Instrument Sans"', 'sans-serif'], 'body': ['"Instrument Sans"', 'sans-serif'],
+            'label': ['"Instrument Sans"', 'sans-serif'], 'mono': ['"Spline Sans Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '400' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '400' }],
+            'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+            'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+          transitionDuration: { 'state-change': '120ms', 'message-enter': '220ms' },
+          transitionTimingFunction: { 'state-change': 'ease-out', 'message-enter': 'cubic-bezier(0.2, 0, 0, 1)' },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Alatsi&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col bg-surface text-on-surface">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-surface-container-low border-b border-outline-variant">
+      <div class="max-w-4xl mx-auto px-base lg:px-xl py-md flex items-center justify-between gap-base">
+        <div class="flex items-center gap-md min-w-0">
+          <a href="{% url 'dashboard' %}" aria-label="Volver al panel" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-surface-container-high text-on-surface hover:bg-surface-bright transition-colors shrink-0">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+          </a>
+          <div class="flex flex-col min-w-0">
+            <h1 class="font-headline text-headline-md text-on-surface truncate">Nueva colección</h1>
+            <p class="font-label text-label-sm text-on-surface-variant truncate">Sube tus PDFs para indexarlos con gemini-embedding-001</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Form -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-base lg:px-xl py-xl">
+      <form method="POST" enctype="multipart/form-data" class="flex flex-col gap-xl">
+        {% csrf_token %}
+
+        <!-- Collection Metadata -->
+        <section class="p-lg rounded-lg bg-surface-container border border-outline-variant flex flex-col gap-lg">
+          <label class="flex flex-col gap-xs w-full">
+            <span class="font-label text-label-lg text-on-surface">Nombre de la colección</span>
+            <input name="nombre" type="text" required value="{{ form.nombre.value|default:'' }}" placeholder="Ej. Apuntes de universidad" class="w-full px-base py-md rounded-md bg-surface-container-high border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors">
+          </label>
+
+          <label class="flex flex-col gap-xs w-full">
+            <span class="font-label text-label-lg text-on-surface">Descripción (opcional)</span>
+            <textarea name="descripcion" rows="2" placeholder="Ej. Material de estudio y artículos para el examen final" class="w-full px-base py-md rounded-md bg-surface-container-high border border-outline-variant text-on-surface placeholder:text-outline font-body text-body-md resize-none focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors">{{ form.descripcion.value|default:'' }}</textarea>
+          </label>
+        </section>
+
+        <!-- Drag & Drop Zone -->
+        <section class="flex flex-col gap-base">
+          <div class="flex items-center justify-between gap-sm">
+            <h2 class="font-title text-title-md text-on-surface">Archivos PDF</h2>
+            <span id="file-counter" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">0 archivos seleccionados</span>
+          </div>
+
+          <div id="dropzone" class="p-xl rounded-lg bg-surface-container-low border-2 border-dashed border-outline-variant hover:border-primary transition-colors flex flex-col items-center justify-center text-center gap-base">
+            <div class="w-12 h-12 rounded-full bg-surface-container-high text-primary inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-md" aria-hidden="true">upload_file</span>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <p class="font-title text-title-md text-on-surface">Arrastra tus archivos PDF aquí</p>
+              <p class="font-body text-body-md text-on-surface-variant">Solo documentos PDF (máx. 25 MB por archivo)</p>
+            </div>
+            <input id="file-input" name="archivos" type="file" accept=".pdf" multiple class="hidden">
+            <button id="select-files-btn" type="button" class="inline-flex items-center justify-center gap-sm px-lg py-sm rounded-md bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-bright transition-colors">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">attach_file</span>
+              <span class="font-label text-label-lg">Seleccionar archivos</span>
+            </button>
+          </div>
+
+          <!-- Lista de archivos -->
+          <ul id="uploaded-files-list" class="flex flex-col gap-sm"></ul>
+        </section>
+
+        <!-- Submit Footer -->
+        <div class="flex items-center justify-end gap-base pt-base border-t border-outline-variant">
+          <a href="{% url 'dashboard' %}" class="px-lg py-md rounded-md bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-bright transition-colors">
+            <span class="font-label text-label-lg">Cancelar</span>
+          </a>
+          <button type="submit" id="create-collection-btn" disabled class="inline-flex items-center justify-center gap-sm px-lg py-md rounded-md bg-primary-container text-on-primary-container font-label text-label-lg hover:bg-brand-indigo transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+            <span class="font-label text-label-lg">Crear colección</span>
+          </button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const fileInput = document.getElementById('file-input');
+      const selectBtn = document.getElementById('select-files-btn');
+      const dropzone = document.getElementById('dropzone');
+      const fileList = document.getElementById('uploaded-files-list');
+      const fileCounter = document.getElementById('file-counter');
+      const createBtn = document.getElementById('create-collection-btn');
+
+      function updateState() {
+        const count = fileList.querySelectorAll('.file-row').length;
+        fileCounter.textContent = count === 1 ? '1 archivo seleccionado' : count + ' archivos seleccionados';
+        createBtn.disabled = count === 0;
+      }
+
+      function bindRemove(btn) {
+        btn.addEventListener('click', function () {
+          const row = btn.closest('.file-row');
+          if (row) { row.remove(); updateState(); }
+        });
+      }
+
+      selectBtn.addEventListener('click', function () { fileInput.click(); });
+
+      function addFiles(files) {
+        Array.from(files).forEach(function (file) {
+          if (file.type !== 'application/pdf') return;
+          const li = document.createElement('li');
+          li.className = 'file-row p-base rounded-md bg-surface-container border border-outline-variant flex flex-wrap sm:flex-nowrap items-center justify-between gap-base';
+          const mb = (file.size / (1024 * 1024)).toFixed(1) + ' MB';
+          li.innerHTML =
+            '<div class="flex items-center gap-md min-w-0">' +
+            '<span class="material-symbols-outlined text-primary shrink-0" aria-hidden="true">picture_as_pdf</span>' +
+            '<div class="flex flex-col min-w-0">' +
+            '<span class="font-body text-body-md text-on-surface truncate">' + file.name + '</span>' +
+            '<span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">' + mb + '</span>' +
+            '</div></div>' +
+            '<div class="flex items-center gap-md shrink-0">' +
+            '<span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container">' +
+            '<span class="material-symbols-outlined text-label-sm" aria-hidden="true">check_circle</span>' +
+            '<span class="font-label text-label-sm">Listo</span></span>' +
+            '<button type="button" class="remove-file-btn inline-flex items-center gap-xs px-sm py-xs rounded-md bg-surface-container-high text-error hover:bg-error-container hover:text-on-error-container font-label text-label-sm transition-colors">' +
+            '<span class="material-symbols-outlined text-body-md" aria-hidden="true">delete</span>' +
+            '<span class="font-label text-label-sm">Eliminar archivo</span></button></div>';
+          bindRemove(li.querySelector('.remove-file-btn'));
+          fileList.appendChild(li);
+        });
+        updateState();
+      }
+
+      fileInput.addEventListener('change', function () {
+        if (fileInput.files.length) addFiles(fileInput.files);
+      });
+
+      dropzone.addEventListener('dragover', function (e) { e.preventDefault(); dropzone.classList.add('border-primary'); });
+      dropzone.addEventListener('dragleave', function () { dropzone.classList.remove('border-primary'); });
+      dropzone.addEventListener('drop', function (e) {
+        e.preventDefault(); dropzone.classList.remove('border-primary');
+        if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
+      });
+
+      updateState();
+    })();
+  </script>
+</body>
+</html>
