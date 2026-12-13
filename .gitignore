@@ -6,6 +6,7 @@
 # Archivos generados
 staticfiles/
 media/
+documentos/
 chroma_db/
 db.sqlite3
 *.pyc
