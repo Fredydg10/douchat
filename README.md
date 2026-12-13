@@ -323,7 +323,3 @@ Este proyecto es de código abierto bajo la licencia MIT. Siéntete libre de usa
 ## 📋 Resumen
 
 **Para apagar el servidor:** `Ctrl + C` en la terminal de VSCode.
-
-**Para el README:** Copia todo el contenido de arriba y pégalo en tu archivo `README.md` del repo `docuchat`. Reemplaza `TU_USUARIO` con tu usuario de GitHub.
-
-Cuando quieras retomar el proyecto, me buscas y seguimos con el deploy en Oracle o las features pendientes. ¡Éxitos bro! 🚀
